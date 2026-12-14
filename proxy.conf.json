@@ -1,0 +1,11 @@
+{
+  "/api": {
+    "target": "https://stgusbeprv.web.moocpedia.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": ""
+    },
+    "logLevel": "debug"
+  }
+}

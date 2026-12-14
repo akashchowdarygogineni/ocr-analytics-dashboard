@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Force footer status text to be bright white */
+.status-copy .status-label,
+.status-copy .status-sub,
+.status-label,
+.status-sub,
+.sidebar-footer-title,
+.sidebar-footer-subtitle,
+.system-status-title,
+.system-status-description,
+.status-description {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+    font-weight: 500 !important;
+}
+

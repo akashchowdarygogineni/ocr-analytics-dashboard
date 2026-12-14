@@ -1,0 +1,127 @@
+<section class="reports-page">
+  <header class="reports-header dashboard-story-card">
+    <div>
+      <p class="section-eyebrow">Reports</p>
+      <h1>Operational Reports</h1>
+      <p class="reports-header__subtitle">
+        Generate a live weekly or monthly report from the current OCR dashboard
+        data.
+      </p>
+    </div>
+
+    <div class="reports-header__meta">
+      <div class="reports-header__meta-pill">
+        {{ reportStateLabel }}
+      </div>
+    </div>
+  </header>
+
+  <section
+    class="reports-toolbar dashboard-story-card"
+    aria-label="Report filters"
+  >
+    <div class="reports-toolbar__filters">
+      <label class="reports-field">
+        <span>Report Type</span>
+        <select class="filter-input" [(ngModel)]="reportType">
+          <option *ngFor="let option of reportTypeOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+
+      <label class="reports-field">
+        <span>Organization Filter</span>
+        <select class="filter-input" [(ngModel)]="organizationFilter">
+          <option
+            *ngFor="let option of organizationOptions"
+            [value]="option.value"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <div class="reports-toolbar__actions">
+      <button
+        type="button"
+        class="action-btn primary"
+        (click)="generateReport()"
+        [disabled]="loading"
+      >
+        Generate Report
+      </button>
+      <button
+        type="button"
+        class="action-btn secondary"
+        (click)="downloadExcel()"
+        [disabled]="!hasReportData"
+      >
+        Download Excel
+      </button>
+    </div>
+  </section>
+
+  <section class="reports-summary-grid">
+    <article class="reports-summary-card" *ngFor="let card of summaryCards">
+      <div class="reports-summary-card__label">{{ card.label }}</div>
+      <ng-container *ngIf="!loading; else skeleton">
+        <div class="reports-summary-card__value">{{ card.value }}</div>
+      </ng-container>
+      <ng-template #skeleton>
+        <div class="reports-summary-card__value skeleton-value"></div>
+      </ng-template>
+    </article>
+  </section>
+
+  <section class="reports-table-panel dashboard-story-card">
+    <div class="reports-table-panel__head">
+      <div>
+        <p class="section-eyebrow">Report Preview</p>
+        <h2>Summary Table</h2>
+      </div>
+      <div class="reports-table-panel__state">{{ reportStateLabel }}</div>
+    </div>
+
+    <div class="reports-table-shell">
+      <div class="report-table-wrapper">
+        <table class="reports-table">
+          <thead>
+            <tr>
+              <th *ngFor="let column of tableColumns">{{ column }}</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="hasReportData; else emptyState">
+            <tr *ngFor="let row of previewRows">
+              <td>{{ row.numberOfFiles }}</td>
+              <td>{{ row.numberOfPages }}</td>
+              <td>{{ row.totalProcessingTime }}</td>
+              <td>{{ row.totalProcessingTimeWithoutAutoScale }}</td>
+              <td>{{ row.organizationCount }}</td>
+              <td>{{ row.deletedFilesCount }}</td>
+            </tr>
+          </tbody>
+          <ng-template #emptyState>
+            <tbody>
+              <tr>
+                <td colspan="6" class="reports-table__empty">
+                  {{ loading ? "Generating report..." : emptyMessage }}
+                </td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+
+    <div class="reports-loading" *ngIf="loading" aria-live="polite">
+      <div class="spinner"></div>
+      <span>Generating report...</span>
+    </div>
+
+    <div class="reports-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+  </section>
+</section>

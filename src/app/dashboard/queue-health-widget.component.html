@@ -1,0 +1,147 @@
+<article class="overview-widget queue-health-widget">
+  <div class="widget-head">
+    <div>
+      <p class="section-eyebrow">Queue Depth</p>
+      <h3>Queue Depth</h3>
+    </div>
+    <a
+      class="widget-link"
+      href="#"
+      (click)="$event.preventDefault(); openExpanded()"
+    >
+      View full queue depth →
+    </a>
+  </div>
+  <div
+    class="widget-toolbar filter-panel--compact"
+    aria-label="Queue depth toolbar"
+  >
+    <div class="filter-panel__row">
+      <!-- No filters for queue depth; toolbar kept for consistent layout -->
+    </div>
+  </div>
+
+  <div class="chart-wrap" *ngIf="!showEmptyState && chartData; else showTableOrEmpty">
+    <canvas #qChartCanvas style="width: 100%; height: 220px; display: block;"></canvas>
+  </div>
+
+  <ng-template #showTableOrEmpty>
+    <div class="recent-jobs-table-shell" *ngIf="headers.length && rows.length; else noQueueData">
+      <div class="recent-jobs-table-scroll">
+        <table class="recent-jobs-table queue-health-table">
+          <thead>
+            <tr>
+              <th *ngFor="let header of headers">{{ header }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of rows; trackBy: trackByStage">
+              <td *ngFor="let header of headers">
+                <span
+                  *ngIf="header.toLowerCase() === 'status'; else plainValue"
+                  class="queue-health-badge"
+                  [ngClass]="'queue-health-badge--' + getBadgeClass(row)"
+                >
+                  {{ pick(row, [header]) || "—" }}
+                </span>
+                <ng-template #plainValue>
+                  {{ pick(row, [header]) || "—" }}
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #noQueueData>
+    <div class="recent-jobs-empty">
+      RabbitMQ management API unavailable or no data yet
+    </div>
+  </ng-template>
+
+  <div class="widget-footer recent-jobs-footer">
+    <div class="recent-jobs-footer__summary">&nbsp;</div>
+    <div class="widget-footer__controls">
+      <div class="widget-footer__left"></div>
+      <div class="widget-footer__right"></div>
+    </div>
+  </div>
+</article>
+
+<!-- Full view modal for Queue Depth -->
+<div
+  *ngIf="expandedOpen"
+  class="recent-jobs-modal"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="recent-jobs-modal__backdrop" (click)="closeExpanded()"></div>
+  <div class="recent-jobs-modal__panel">
+    <div class="recent-jobs-modal__header">
+      <div>
+        <p class="section-eyebrow">Queue Depth</p>
+        <h2>Queue Depth</h2>
+      </div>
+      <div class="recent-jobs-modal__actions">
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="exportCsv()"
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="closeExpanded()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div class="recent-jobs-modal__body">
+      <div class="chart-wrap" *ngIf="!showEmptyState && chartData; else showTableOrEmptyModal">
+        <canvas #qChartCanvasModal style="width: 100%; height: 350px; display: block;"></canvas>
+      </div>
+
+      <ng-template #showTableOrEmptyModal>
+        <div class="recent-jobs-table-shell" *ngIf="headers.length && rows.length; else noQueueDataModal">
+          <div class="recent-jobs-table-scroll">
+            <table class="recent-jobs-table queue-health-table">
+              <thead>
+                <tr>
+                  <th *ngFor="let header of headers">{{ header }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of rows; trackBy: trackByStage">
+                  <td *ngFor="let header of headers">
+                    <span
+                      *ngIf="header.toLowerCase() === 'status'; else plainValueModal"
+                      class="queue-health-badge"
+                      [ngClass]="'queue-health-badge--' + getBadgeClass(row)"
+                    >
+                      {{ pick(row, [header]) || "—" }}
+                    </span>
+                    <ng-template #plainValueModal>
+                      {{ pick(row, [header]) || "—" }}
+                    </ng-template>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #noQueueDataModal>
+        <div class="recent-jobs-empty">
+          RabbitMQ management API unavailable or no data yet
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

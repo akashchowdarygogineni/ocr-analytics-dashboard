@@ -1,0 +1,413 @@
+<article class="overview-widget stage-analytics-widget">
+  <div class="widget-head stage-analytics-widget__head">
+    <div>
+      <p class="section-eyebrow">Stage Analytics</p>
+      <h3>Stage timing breakdown</h3>
+    </div>
+    <a
+      class="widget-link"
+      href="#"
+      (click)="$event.preventDefault(); openExpanded()"
+    >
+      View full stage analytics →
+    </a>
+  </div>
+
+  <div
+    class="stage-toolbar stage-analytics-toolbar widget-toolbar filter-panel--compact"
+    role="toolbar"
+    aria-label="Stage analytics filters"
+  >
+    <div class="top-filter jobid-group">
+      <span>Job ID</span>
+      <select class="filter-input" [(ngModel)]="compactDraft.jobId">
+        <option value="all">All</option>
+        <option *ngFor="let jobId of compactJobIds" [value]="jobId">
+          {{ jobId }}
+        </option>
+      </select>
+    </div>
+
+    <div class="top-filter total-group">
+      <span>Total</span>
+      <input
+        class="filter-input"
+        type="search"
+        [(ngModel)]="compactDraft.total"
+        placeholder="Total..."
+      />
+    </div>
+
+    <div class="top-filter pagesok-group">
+      <span>Pages OK</span>
+      <input
+        class="filter-input"
+        type="search"
+        [(ngModel)]="compactDraft.pagesOk"
+        placeholder="Pages OK..."
+      />
+    </div>
+
+    <div class="top-filter top-filter--grow search-group">
+      <span>Search Job ID / OCR / Total</span>
+      <input
+        class="filter-input"
+        type="search"
+        [(ngModel)]="compactDraft.search"
+        placeholder="Search..."
+      />
+    </div>
+
+    <div class="filter-actions--top filter-group clear-group">
+      <button
+        type="button"
+        class="action-btn primary filter-btn"
+        (click)="applyCompactFilters()"
+      >
+        Filter
+      </button>
+      <button
+        type="button"
+        class="action-btn secondary clear-btn"
+        (click)="resetCompactFilters()"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <div class="stage-analytics-table-shell">
+    <div class="stage-analytics-table-scroll">
+      <table class="stage-analytics-table">
+        <thead>
+          <tr>
+            <th *ngFor="let column of compactColumns">{{ column.label }}</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="compactRows.length; else compactEmpty">
+          <tr *ngFor="let row of compactRows; trackBy: trackByKey">
+            <td *ngFor="let column of compactColumns">
+              {{ row.values[column.key] || "—" }}
+            </td>
+          </tr>
+        </tbody>
+        <ng-template #compactEmpty>
+          <tbody>
+            <tr>
+              <td
+                class="stage-analytics-empty"
+                [attr.colspan]="compactColumns.length"
+              >
+                No rows match the current filters.
+              </td>
+            </tr>
+          </tbody>
+        </ng-template>
+      </table>
+    </div>
+  </div>
+
+  <div class="recent-jobs-footer">
+    <div class="recent-jobs-footer__summary">{{ compactSummary }}</div>
+
+    <div class="recent-jobs-footer__controls">
+      <label class="recent-jobs-page-size">
+        <span>Rows</span>
+        <select
+          class="filter-input"
+          [(ngModel)]="compactPageSize"
+          (ngModelChange)="compactPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </label>
+
+      <div class="recent-jobs-pagination">
+        <button
+          type="button"
+          class="action-btn secondary recent-jobs-pagination__btn"
+          (click)="compactPrevPage()"
+          [disabled]="compactPage <= 1"
+        >
+          Prev
+        </button>
+        <span class="recent-jobs-pagination__meta"
+          >Page {{ compactPage }} of {{ compactTotalPages }}</span
+        >
+        <button
+          type="button"
+          class="action-btn secondary recent-jobs-pagination__btn"
+          (click)="compactNextPage()"
+          [disabled]="compactPage >= compactTotalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+
+    <a
+      class="recent-jobs-footer__link"
+      href="#"
+      (click)="$event.preventDefault(); openExpanded()"
+      >View full stage analytics →</a
+    >
+  </div>
+  <div class="recent-jobs-footer recent-jobs-footer--expanded">
+    <div class="recent-jobs-footer__summary">{{ expandedSummary }}</div>
+
+    <div class="recent-jobs-footer__controls">
+      <label class="recent-jobs-page-size">
+        <span>Rows</span>
+        <select
+          class="filter-input"
+          [(ngModel)]="expandedFilters.pageSize"
+          (ngModelChange)="expandedPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+
+      <div class="recent-jobs-pagination">
+        <button
+          type="button"
+          class="action-btn secondary recent-jobs-pagination__btn"
+          (click)="expandedPrevPage()"
+          [disabled]="expandedFilters.page <= 1"
+        >
+          Prev
+        </button>
+        <span class="recent-jobs-pagination__meta"
+          >Page {{ expandedFilters.page }} of {{ expandedTotalPages }}</span
+        >
+        <button
+          type="button"
+          class="action-btn secondary recent-jobs-pagination__btn"
+          (click)="expandedNextPage()"
+          [disabled]="expandedFilters.page >= expandedTotalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<div
+  class="stage-analytics-modal"
+  *ngIf="expandedOpen"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Stage Analytics expanded view"
+>
+  <div class="stage-analytics-modal__backdrop" (click)="closeExpanded()"></div>
+  <div class="stage-analytics-modal__panel">
+    <div class="stage-analytics-modal__header">
+      <div>
+        <p class="section-eyebrow">Detailed view</p>
+        <h2>Stage Analytics</h2>
+      </div>
+      <div class="stage-analytics-modal__actions">
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="exportExpandedCsv()"
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="closeExpanded()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div class="stage-analytics-expanded__filters">
+      <label class="table-field">
+        <span>Stage</span>
+        <select class="filter-input" [(ngModel)]="expandedFilters.stage">
+          <option value="all">All</option>
+          <option *ngFor="let stage of expandedStageValues" [value]="stage">
+            {{ stage }}
+          </option>
+        </select>
+      </label>
+
+      <label class="table-field">
+        <span>Job ID</span>
+        <input
+          class="filter-input"
+          type="search"
+          [(ngModel)]="expandedFilters.jobId"
+          placeholder="Filter job id"
+        />
+      </label>
+
+      <label class="table-field">
+        <span>Total</span>
+        <input
+          class="filter-input"
+          type="search"
+          [(ngModel)]="expandedFilters.total"
+          placeholder="Filter total"
+        />
+      </label>
+
+      <label class="table-field">
+        <span>Pages OK</span>
+        <input
+          class="filter-input"
+          type="search"
+          [(ngModel)]="expandedFilters.pagesOk"
+          placeholder="Filter pages ok"
+        />
+      </label>
+
+      <label class="table-field">
+        <span>Search</span>
+        <input
+          class="filter-input"
+          type="search"
+          [(ngModel)]="expandedFilters.search"
+          placeholder="Search stage rows"
+        />
+      </label>
+
+      <label class="table-field">
+        <span>Sort By</span>
+        <select class="filter-input" [(ngModel)]="expandedFilters.sortField">
+          <option
+            *ngFor="let column of expandedSortColumns"
+            [value]="column.key"
+          >
+            {{ column.label }}
+          </option>
+        </select>
+      </label>
+
+      <label class="table-field">
+        <span>Direction</span>
+        <select
+          class="filter-input"
+          [(ngModel)]="expandedFilters.sortDirection"
+        >
+          <option value="desc">Newest</option>
+          <option value="asc">Oldest</option>
+        </select>
+      </label>
+
+      <label class="table-field">
+        <span>Rows</span>
+        <select
+          class="filter-input"
+          [(ngModel)]="expandedFilters.pageSize"
+          (ngModelChange)="expandedPageSizeChange()"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="stage-analytics-modal__toolbar">
+      <button
+        type="button"
+        class="action-btn primary"
+        (click)="applyExpandedFilters()"
+      >
+        Apply
+      </button>
+      <button
+        type="button"
+        class="action-btn secondary"
+        (click)="resetExpandedFilters()"
+      >
+        Reset
+      </button>
+    </div>
+
+    <div
+      class="stage-analytics-table-shell stage-analytics-table-shell--expanded"
+    >
+      <div class="stage-analytics-table-scroll">
+        <table class="stage-analytics-table stage-analytics-table--expanded">
+          <thead>
+            <tr>
+              <th *ngFor="let column of expandedColumns">{{ column.label }}</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="expandedRows.length; else expandedEmpty">
+            <tr *ngFor="let row of expandedRows; trackBy: trackByKey">
+              <td *ngFor="let column of expandedColumns">
+                {{ row.values[column.key] || "—" }}
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #expandedEmpty>
+            <tbody>
+              <tr>
+                <td
+                  class="stage-analytics-empty"
+                  [attr.colspan]="expandedColumns.length"
+                >
+                  No rows match the current filters.
+                </td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+
+    <div class="recent-jobs-footer recent-jobs-footer--expanded">
+      <div class="recent-jobs-footer__summary">{{ expandedSummary }}</div>
+
+      <div class="recent-jobs-footer__controls">
+        <label class="recent-jobs-page-size">
+          <span>Rows</span>
+          <select
+            class="filter-input"
+            [(ngModel)]="expandedFilters.pageSize"
+            (ngModelChange)="expandedPageSizeChange()"
+          >
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </label>
+
+        <div class="recent-jobs-pagination">
+          <button
+            type="button"
+            class="action-btn secondary recent-jobs-pagination__btn"
+            (click)="expandedPrevPage()"
+            [disabled]="expandedFilters.page <= 1"
+          >
+            Prev
+          </button>
+          <span class="recent-jobs-pagination__meta"
+            >Page {{ expandedFilters.page }} of {{ expandedTotalPages }}</span
+          >
+          <button
+            type="button"
+            class="action-btn secondary recent-jobs-pagination__btn"
+            (click)="expandedNextPage()"
+            [disabled]="expandedFilters.page >= expandedTotalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

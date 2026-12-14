@@ -1,0 +1,23 @@
+<section class="waiting-time-trend-section">
+  <div class="trend-panel">
+    <div class="trend-card-header" style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        Waiting Time Trend
+        <span class="trend-subtitle">Total Queue Wait Time per Date</span>
+      </div>
+      <select class="unit-selector" (change)="onUnitChange($event)" [value]="selectedUnit" style="font-size: 13px; padding: 2px 6px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; outline: none;">
+        <option value="Seconds">Seconds</option>
+        <option value="Minutes">Minutes</option>
+        <option value="Hours">Hours</option>
+      </select>
+    </div>
+
+    <div class="chart-container" [hidden]="!showChart">
+      <canvas #trendChartCanvas></canvas>
+    </div>
+
+    <div class="empty-state" *ngIf="!showChart">
+      No recent job data available to calculate waiting time trend.
+    </div>
+  </div>
+</section>

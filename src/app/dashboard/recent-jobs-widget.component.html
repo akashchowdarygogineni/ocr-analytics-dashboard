@@ -1,0 +1,339 @@
+<article class="overview-widget recent-jobs-widget">
+  <div class="widget-head recent-jobs-widget__head">
+    <div>
+      <p class="section-eyebrow">Recent Jobs</p>
+      <h3>Operational jobs</h3>
+    </div>
+    <a class="widget-link" href="#" (click)="$event.preventDefault(); openExpanded()">View all jobs →</a>
+  </div>
+
+  <!-- Filter toolbar: single row -->
+  <div class="widget-toolbar filter-panel--compact" aria-label="Recent jobs filters">
+    <div class="filter-panel__row">
+      <div class="top-filter top-filter--file-id">
+        <span>File ID</span>
+        <select class="filter-input" [(ngModel)]="compactDraft.fileId">
+          <option value="all">All</option>
+          <option *ngFor="let fileId of compactFileIds" [value]="fileId">
+            {{ fileId }}
+          </option>
+        </select>
+      </div>
+
+      <div class="top-filter top-filter--pages">
+        <span>Pages</span>
+        <select class="filter-input" [(ngModel)]="compactDraft.pages">
+          <option value="all">All</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3plus">3+</option>
+        </select>
+      </div>
+
+      <div class="top-filter top-filter--grow">
+        <span>Search Job ID / File ID</span>
+        <input class="filter-input" type="search" [(ngModel)]="compactDraft.search" placeholder="Search..." />
+      </div>
+
+      <div class="filter-actions--top">
+        <button type="button" class="action-btn primary" (click)="applyCompactFilters()">
+          Filter
+        </button>
+        <button type="button" class="action-btn secondary" (click)="resetCompactFilters()">
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="recent-jobs-table-shell">
+    <div class="recent-jobs-scroll">
+      <table class="recent-jobs-table">
+        <thead>
+          <tr>
+            <th *ngFor="let column of compactColumns">{{ column.label }}</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="compactRows.length; else compactEmpty">
+          <tr *ngFor="let row of compactRows; trackBy: trackByKey">
+            <td *ngFor="let column of compactColumns">
+              <ng-container *ngIf="column.key === 'fileLink'; else normalCell">
+                <a *ngIf="row.values[column.key]" [href]="row.values[column.key]" target="_blank"
+                  rel="noopener noreferrer" class="table-link">
+                  Open
+                </a>
+                <span *ngIf="!row.values[column.key]">-</span>
+              </ng-container>
+              <ng-template #normalCell>
+                {{ row.values[column.key] || "—" }}
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #compactEmpty>
+        <div class="recent-jobs-empty">No rows match the current filters.</div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Summary + Footer -->
+  <div class="recent-jobs-footer">
+    <div class="recent-jobs-footer__summary">{{ compactSummary }}</div>
+
+    <div class="card-footer">
+      <div class="footer-left">
+        <label class="recent-jobs-page-size">
+          <span>Rows</span>
+          <select class="filter-input" [(ngModel)]="compactPageSize" (ngModelChange)="compactPageSizeChange()">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="footer-right">
+        <div class="recent-jobs-pagination pagination-container">
+          <button type="button" class="action-btn secondary recent-jobs-pagination__btn pagination-prev"
+            (click)="compactPrevPage()" [disabled]="compactPage <= 1">
+            Prev
+          </button>
+          <span class="recent-jobs-pagination__meta pagination-info">Page {{ compactPage }} of {{ compactTotalPages
+            }}</span>
+          <button type="button" class="action-btn secondary recent-jobs-pagination__btn pagination-next"
+            (click)="compactNextPage()" [disabled]="compactPage >= compactTotalPages">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- Expanded modal -->
+<div class="recent-jobs-modal" *ngIf="expandedOpen" role="dialog" aria-modal="true"
+  aria-label="Recent Jobs expanded view">
+  <div class="recent-jobs-modal__backdrop" (click)="closeExpanded()"></div>
+  <div class="recent-jobs-modal__panel">
+    <div class="recent-jobs-modal__header">
+      <div>
+        <p class="section-eyebrow">Detailed view</p>
+        <h2>Recent Jobs</h2>
+      </div>
+      <div class="recent-jobs-modal__actions">
+        <button type="button" class="action-btn secondary" (click)="exportExpandedCsv()">
+          Export CSV
+        </button>
+        <button type="button" class="action-btn secondary" (click)="closeExpanded()">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div class="recent-jobs-modal__body">
+      <div class="recent-jobs-expanded__filters">
+        <div class="recent-jobs-expanded__row recent-jobs-expanded__row--top">
+          <label class="table-field"><span>Job ID</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.jobId" placeholder="Filter Job ID" /></label>
+          <label class="table-field"><span>File ID</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.fileId" placeholder="Filter File ID" /></label>
+          <label class="table-field"><span>Pages</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.pages" placeholder="Filter pages" /></label>
+          <label class="table-field"><span>Size</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.size" placeholder="Filter size" /></label>
+          <label class="table-field"><span>DPI</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.dpi" placeholder="Filter DPI" /></label>
+          <label class="table-field"><span>Queue Wait</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.queueWait" placeholder="Filter queue wait" /></label>
+          <label class="table-field"><span>Total Time</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.totalTime" placeholder="Filter total time" /></label>
+          <label class="table-field"><span>OCR Conf.</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.ocrConfidence" placeholder="Filter OCR confidence" /></label>
+        </div>
+
+        <div class="recent-jobs-expanded__row recent-jobs-expanded__row--bottom row-2">
+          <label class="table-field"><span>Handled By</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.handledBy" placeholder="Filter handler" /></label>
+          <label class="table-field"><span>Retries</span><input class="filter-input" type="search"
+              [(ngModel)]="expandedFilters.retries" placeholder="Filter retries" /></label>
+          <label class="table-field"><span>Sort By</span><select class="filter-input"
+              [(ngModel)]="expandedFilters.sortField">
+              <option *ngFor="let column of expandedColumns" [value]="column.key">
+                {{ column.label }}
+              </option>
+            </select></label>
+          <label class="table-field"><span>Direction</span><select class="filter-input"
+              [(ngModel)]="expandedFilters.sortDirection">
+              <option value="desc">Newest</option>
+              <option value="asc">Oldest</option>
+            </select></label>
+          <label class="table-field"><span>Server</span><select class="filter-input"
+              [(ngModel)]="expandedFilters.server">
+              <option value="">All</option>
+              <option *ngFor="let s of serverOptions" [value]="s">
+                {{ s }}
+              </option>
+            </select></label>
+          <div class="table-field">
+            <span>Organization</span>
+            <div class="org-multiselect" [class.org-multiselect--open]="expandedOrgDropdownOpen">
+              <button
+                type="button"
+                class="org-multiselect__trigger filter-input"
+                (click)="toggleExpandedOrgDropdown($event)"
+                [attr.aria-expanded]="expandedOrgDropdownOpen"
+                aria-haspopup="listbox"
+              >
+                <span class="org-multiselect__label" [class.org-multiselect__label--active]="expandedFilters.organizationIds.length > 0">
+                  {{ expandedOrgLabel }}
+                </span>
+                <svg class="org-multiselect__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                  <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div class="org-multiselect__dropdown" *ngIf="expandedOrgDropdownOpen" (click)="$event.stopPropagation()">
+                <div class="org-multiselect__search-wrap">
+                  <svg class="org-multiselect__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input
+                    class="org-multiselect__search"
+                    type="text"
+                    [(ngModel)]="expandedOrgSearch"
+                    placeholder="Search organizations..."
+                    (click)="$event.stopPropagation()"
+                  />
+                </div>
+
+                <div class="org-multiselect__divider"></div>
+
+                <ul class="org-multiselect__list" role="listbox" aria-multiselectable="true">
+                  <!-- Select All -->
+                  <li
+                    class="org-multiselect__item org-multiselect__item--select-all"
+                    role="option"
+                    [attr.aria-selected]="expandedOrgSelectAllState"
+                    (click)="toggleExpandedOrgSelectAll()"
+                    tabindex="0"
+                    (keydown.enter)="toggleExpandedOrgSelectAll(); $event.preventDefault()"
+                    (keydown.space)="toggleExpandedOrgSelectAll(); $event.preventDefault()"
+                  >
+                    <span class="org-checkbox" [class.org-checkbox--checked]="expandedOrgSelectAllState">
+                      <svg *ngIf="expandedOrgSelectAllState" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+                        <path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="org-multiselect__item-text">Select All</span>
+                  </li>
+
+                  <li class="org-multiselect__separator" role="separator" aria-hidden="true"></li>
+
+                  <ng-container *ngIf="filteredExpandedOrgOptions.length > 0; else expandedNoOrgs">
+                    <li
+                      *ngFor="let org of filteredExpandedOrgOptions"
+                      class="org-multiselect__item"
+                      role="option"
+                      [attr.aria-selected]="isExpandedOrgSelected(org)"
+                      (click)="toggleExpandedOrgOption(org)"
+                      tabindex="0"
+                      (keydown.enter)="toggleExpandedOrgOption(org); $event.preventDefault()"
+                      (keydown.space)="toggleExpandedOrgOption(org); $event.preventDefault()"
+                    >
+                      <span class="org-checkbox" [class.org-checkbox--checked]="isExpandedOrgSelected(org)">
+                        <svg *ngIf="isExpandedOrgSelected(org)" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+                          <path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                      <span class="org-multiselect__item-text" [title]="org">{{ org }}</span>
+                    </li>
+                  </ng-container>
+                  <ng-template #expandedNoOrgs>
+                    <li class="org-multiselect__empty">No organizations found</li>
+                  </ng-template>
+                </ul>
+
+                <div class="org-multiselect__divider"></div>
+
+                <div class="org-multiselect__footer">
+                  {{ expandedFilters.organizationIds.length }} of {{ organizationOptions.length }} selected
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="action-btn primary apply-btn" (click)="applyExpandedFilters()">
+            Apply
+          </button>
+          <button type="button" class="action-btn secondary clear-btn" (click)="resetExpandedFilters()">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="recent-jobs-table-shell recent-jobs-table-shell--expanded">
+        <div class="table-wrapper">
+          <table class="recent-jobs-table recent-jobs-table--expanded">
+            <thead>
+              <tr>
+                <th *ngFor="let column of expandedColumns">
+                  {{ column.label }}
+                </th>
+              </tr>
+            </thead>
+            <tbody *ngIf="expandedRows.length; else expandedEmpty">
+              <tr *ngFor="let row of expandedRows; trackBy: trackByKey">
+                <td *ngFor="let column of expandedColumns">
+                  <ng-container *ngIf="column.key === 'fileLink'; else normalCellExpanded">
+                    <a *ngIf="row.values[column.key]" [href]="row.values[column.key]" target="_blank"
+                      rel="noopener noreferrer" class="table-link">
+                      Open
+                    </a>
+                    <span *ngIf="!row.values[column.key]">-</span>
+                  </ng-container>
+                  <ng-template #normalCellExpanded>
+                    {{ row.values[column.key] || "—" }}
+                  </ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <ng-template #expandedEmpty>
+            <div class="recent-jobs-empty">
+              No rows match the current filters.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="recent-jobs-footer recent-jobs-footer--expanded">
+        <div class="recent-jobs-footer__summary">{{ expandedSummary }}</div>
+        <div class="recent-jobs-footer__controls">
+          <label class="recent-jobs-page-size"><span>Rows</span>
+            <select class="filter-input" [(ngModel)]="expandedFilters.pageSize"
+              (ngModelChange)="expandedPageSizeChange()">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="20">20</option>
+            </select>
+          </label>
+          <div class="recent-jobs-pagination">
+            <button type="button" class="action-btn secondary recent-jobs-pagination__btn" (click)="expandedPrevPage()"
+              [disabled]="expandedFilters.page <= 1">
+              Prev
+            </button>
+            <span class="recent-jobs-pagination__meta">Page {{ expandedFilters.page }} of {{ expandedTotalPages
+              }}</span>
+            <button type="button" class="action-btn secondary recent-jobs-pagination__btn" (click)="expandedNextPage()"
+              [disabled]="expandedFilters.page >= expandedTotalPages">
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

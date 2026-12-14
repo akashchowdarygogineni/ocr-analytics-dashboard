@@ -1,0 +1,52 @@
+.waiting-time-trend-section {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.trend-panel {
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+}
+
+.trend-card-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trend-subtitle {
+  font-size: 12px;
+  color: #605e5c;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+.chart-container {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  color: #605e5c;
+  font-size: 13px;
+  background-color: #f3f2f1;
+  border-radius: 4px;
+  border: 1px dashed #edebe9;
+}

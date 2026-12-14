@@ -1,0 +1,252 @@
+<div
+  class="app-shell"
+  [class.app-shell--sidebar-collapsed]="isSidebarCollapsed"
+>
+  <aside
+    class="app-shell__sidebar"
+    role="navigation"
+    aria-label="Main navigation"
+  >
+    <div class="sidebar-brand">
+      <div class="sidebar-brand__identity">
+        <div class="brand-logo">PREP</div>
+        <div class="brand-name monitor-text brand-text sidebar-header-title">
+          Monitor
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="sidebar-toggle"
+        [attr.aria-label]="
+          isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+        "
+        [attr.title]="
+          isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+        "
+        [attr.aria-pressed]="isSidebarCollapsed"
+        (click)="toggleSidebar()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M14.5 6.75L9.25 12l5.25 5.25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'overview'"
+        [attr.title]="isSidebarCollapsed ? 'Overview' : null"
+        [attr.aria-label]="'Overview'"
+        (click)="navigateTo('overview')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <rect x="4" y="4" width="6" height="6" rx="1.5"></rect>
+            <rect x="14" y="4" width="6" height="6" rx="1.5"></rect>
+            <rect x="4" y="14" width="6" height="6" rx="1.5"></rect>
+            <rect x="14" y="14" width="6" height="6" rx="1.5"></rect>
+          </svg>
+        </span>
+        <span class="nav-item__label">Overview</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'recent'"
+        [attr.title]="isSidebarCollapsed ? 'Recent Jobs' : null"
+        [attr.aria-label]="'Recent Jobs'"
+        (click)="navigateTo('recent')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M6 5.5h12a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            ></path>
+            <path
+              d="M8 9h8M8 12h8M8 15h5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+        </span>
+        <span class="nav-item__label">Recent Jobs</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'instances'"
+        [attr.title]="isSidebarCollapsed ? 'Instances' : null"
+        [attr.aria-label]="'Instances'"
+        (click)="navigateTo('instances')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="4.5"
+              rx="1.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            ></rect>
+            <rect
+              x="4"
+              y="10.75"
+              width="16"
+              height="4.5"
+              rx="1.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            ></rect>
+            <rect
+              x="4"
+              y="16.5"
+              width="16"
+              height="2.5"
+              rx="1.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            ></rect>
+          </svg>
+        </span>
+        <span class="nav-item__label">Instances</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'stage'"
+        [attr.title]="isSidebarCollapsed ? 'Stage Analytics' : null"
+        [attr.aria-label]="'Stage Analytics'"
+        (click)="navigateTo('stage')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M5 18.5h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M7 15l3-3 3 2 4-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <circle cx="7" cy="15" r="1.2"></circle>
+            <circle cx="10" cy="12" r="1.2"></circle>
+            <circle cx="13" cy="14" r="1.2"></circle>
+            <circle cx="17" cy="8" r="1.2"></circle>
+          </svg>
+        </span>
+        <span class="nav-item__label">Stage Analytics</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'queue'"
+        [attr.title]="isSidebarCollapsed ? 'Queue Depth' : null"
+        [attr.aria-label]="'Queue Depth'"
+        (click)="navigateTo('queue')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M12 4.75a7.25 7.25 0 1 0 7.25 7.25"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M12 12l4.25-3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <circle cx="12" cy="12" r="1.4"></circle>
+          </svg>
+        </span>
+        <span class="nav-item__label">Queue Depth</span>
+      </button>
+      <button
+        type="button"
+        class="nav-item sidebar-menu-item"
+        [class.active]="currentSection === 'reports'"
+        [attr.title]="isSidebarCollapsed ? 'Reports' : null"
+        [attr.aria-label]="'Reports'"
+        (click)="navigateTo('reports')"
+      >
+        <span class="nav-item__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M6 4.75h8.5l3.75 3.75V19.25a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M14.5 4.75v3.75h3.75"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M8.5 12h7M8.5 15h4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+        </span>
+        <span class="nav-item__label">Reports</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-status">
+      <div class="status-dot status-ok"></div>
+      <div class="status-copy">
+        <div class="status-label sidebar-footer-title system-status-title">
+          All systems operational
+        </div>
+        <div
+          class="status-sub sidebar-footer-subtitle system-status-description status-description"
+        >
+          All systems operational
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-shell__main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

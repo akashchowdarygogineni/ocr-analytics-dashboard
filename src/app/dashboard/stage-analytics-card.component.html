@@ -1,0 +1,331 @@
+<article class="overview-widget stage-analytics-widget">
+  <div class="widget-head stage-analytics-widget__head">
+    <div>
+      <p class="section-eyebrow">Stage Analytics</p>
+      <h3>Stage Analytics</h3>
+    </div>
+    <a
+      class="widget-link"
+      href="#"
+      (click)="$event.preventDefault(); openExpanded()"
+    >
+      View full stage analytics →
+    </a>
+  </div>
+
+  <div class="stage-filters" aria-label="Stage analytics filters">
+    <div class="stage-filter-group jobid-group">
+      <label>Job ID</label>
+      <select class="filter-input" [(ngModel)]="draft.jobId">
+        <option value="all">All</option>
+        <option *ngFor="let jobId of jobIds" [value]="jobId">
+          {{ jobId }}
+        </option>
+      </select>
+    </div>
+
+    <div class="stage-filter-group total-group">
+      <label>Total</label>
+      <select class="filter-input" [(ngModel)]="draft.total">
+        <option value="all">All</option>
+        <option value="<1">&lt;1s</option>
+        <option value="1-3">1–3s</option>
+        <option value=">3">&gt;3s</option>
+      </select>
+    </div>
+
+    <div class="stage-filter-group pagesok-group">
+      <label>Pages OK</label>
+      <select class="filter-input" [(ngModel)]="draft.pagesOk">
+        <option value="all">All</option>
+        <option *ngFor="let pagesOk of pagesOkValues" [value]="pagesOk">
+          {{ pagesOk }}
+        </option>
+      </select>
+    </div>
+
+    <div class="stage-filter-group search-group">
+      <label>Search Job ID / OCR / Total</label>
+      <input
+        class="filter-input"
+        type="search"
+        [(ngModel)]="draft.search"
+        placeholder="Search..."
+      />
+    </div>
+
+    <button
+      type="button"
+      class="action-btn primary filter-btn"
+      (click)="applyFilters()"
+    >
+      Filter
+    </button>
+    <button
+      type="button"
+      class="action-btn secondary clear-btn"
+      (click)="resetFilters()"
+    >
+      Clear
+    </button>
+  </div>
+
+  <div class="stage-analytics-table-shell">
+    <div class="stage-analytics-table-scroll">
+      <table class="stage-analytics-table">
+        <thead>
+          <tr>
+            <th *ngFor="let column of columns">{{ column.label }}</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="rows.length; else compactEmpty">
+          <tr *ngFor="let row of rows; trackBy: trackBy">
+            <td *ngFor="let column of columns">
+              {{ row.values[column.key] || "—" }}
+            </td>
+          </tr>
+        </tbody>
+        <ng-template #compactEmpty>
+          <tbody>
+            <tr>
+              <td class="stage-analytics-empty" [attr.colspan]="columns.length">
+                No rows match the current filters.
+              </td>
+            </tr>
+          </tbody>
+        </ng-template>
+      </table>
+    </div>
+  </div>
+
+  <div class="recent-jobs-footer">
+    <div class="recent-jobs-footer__summary">{{ summary }}</div>
+
+    <div class="card-footer">
+      <div class="footer-left">
+        <label class="recent-jobs-page-size">
+          <span>Rows</span>
+          <select
+            class="filter-input"
+            [(ngModel)]="pageSize"
+            (ngModelChange)="pageSizeChange()"
+          >
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="footer-right">
+        <div class="recent-jobs-pagination pagination-container">
+          <button
+            type="button"
+            class="action-btn secondary recent-jobs-pagination__btn pagination-prev"
+            (click)="prevPage()"
+            [disabled]="page <= 1"
+          >
+            Prev
+          </button>
+          <span class="recent-jobs-pagination__meta pagination-info"
+            >Page {{ page }} of {{ totalPages }}</span
+          >
+          <button
+            type="button"
+            class="action-btn secondary recent-jobs-pagination__btn pagination-next"
+            (click)="nextPage()"
+            [disabled]="page >= totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<div
+  class="recent-jobs-modal stage-analytics-modal"
+  *ngIf="expandedOpen"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Stage Analytics expanded view"
+>
+  <div class="recent-jobs-modal__backdrop" (click)="closeExpanded()"></div>
+  <div class="recent-jobs-modal__panel stage-analytics-modal__panel">
+    <div class="recent-jobs-modal__header">
+      <div>
+        <p class="section-eyebrow">Detailed view</p>
+        <h2>Stage Analytics</h2>
+      </div>
+      <div class="recent-jobs-modal__actions">
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="exportCsv()"
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          class="action-btn secondary"
+          (click)="closeExpanded()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+    <div class="stage-analytics-modal__body">
+      <div class="stage-analytics-expanded__filters">
+        <label class="table-field">
+          <span>Job ID</span>
+          <select class="filter-input" [(ngModel)]="draft.jobId">
+            <option value="all">All</option>
+            <option *ngFor="let jobId of jobIds" [value]="jobId">
+              {{ jobId }}
+            </option>
+          </select>
+        </label>
+
+        <label class="table-field">
+          <span>Total</span>
+          <select class="filter-input" [(ngModel)]="draft.total">
+            <option value="all">All</option>
+            <option value="<1">&lt;1s</option>
+            <option value="1-3">1–3s</option>
+            <option value=">3">&gt;3s</option>
+          </select>
+        </label>
+
+        <label class="table-field">
+          <span>Pages OK</span>
+          <select class="filter-input" [(ngModel)]="draft.pagesOk">
+            <option value="all">All</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+
+        <label class="table-field">
+          <span>Search Job ID / OCR / Total</span>
+          <input
+            class="filter-input"
+            type="search"
+            [(ngModel)]="draft.search"
+            placeholder="Search..."
+          />
+        </label>
+
+        <label class="table-field">
+          <span>Sort By</span>
+          <select class="filter-input" [(ngModel)]="sortField">
+            <option *ngFor="let column of columns" [value]="column.key">
+              {{ column.label }}
+            </option>
+          </select>
+        </label>
+
+        <div class="toolbar-row">
+          <label class="table-field toolbar-row__field">
+            <span>Direction</span>
+            <select class="filter-input" [(ngModel)]="sortDirection">
+              <option value="desc">Newest</option>
+              <option value="asc">Oldest</option>
+            </select>
+          </label>
+
+          <div class="actions-group">
+            <button
+              type="button"
+              class="action-btn primary"
+              (click)="applyFilters()"
+            >
+              Apply
+            </button>
+            <button
+              type="button"
+              class="action-btn secondary"
+              (click)="resetFilters()"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="stage-analytics-table-shell stage-analytics-table-shell--expanded"
+      >
+        <div
+          class="stage-analytics-table-scroll table-scroll-container table-scroll-body"
+        >
+          <table class="stage-analytics-table stage-analytics-table--expanded">
+            <thead>
+              <tr>
+                <th *ngFor="let column of columns">{{ column.label }}</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="rows.length; else expandedEmpty">
+              <tr *ngFor="let row of rows; trackBy: trackBy">
+                <td *ngFor="let column of columns">
+                  {{ row.values[column.key] || "—" }}
+                </td>
+              </tr>
+            </tbody>
+            <ng-template #expandedEmpty>
+              <tbody>
+                <tr>
+                  <td
+                    class="stage-analytics-empty"
+                    [attr.colspan]="columns.length"
+                  >
+                    No rows match the current filters.
+                  </td>
+                </tr>
+              </tbody>
+            </ng-template>
+          </table>
+        </div>
+      </div>
+
+      <div class="recent-jobs-footer recent-jobs-footer--expanded">
+        <div class="recent-jobs-footer__summary">{{ summary }}</div>
+        <div class="recent-jobs-footer__controls">
+          <label class="recent-jobs-page-size">
+            <span>Rows</span>
+            <select
+              class="filter-input"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="pageSizeChange()"
+            >
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="20">20</option>
+            </select>
+          </label>
+          <div class="recent-jobs-pagination">
+            <button
+              type="button"
+              class="action-btn secondary recent-jobs-pagination__btn"
+              (click)="prevPage()"
+              [disabled]="page <= 1"
+            >
+              Prev
+            </button>
+            <span class="recent-jobs-pagination__meta"
+              >Page {{ page }} of {{ totalPages }}</span
+            >
+            <button
+              type="button"
+              class="action-btn secondary recent-jobs-pagination__btn"
+              (click)="nextPage()"
+              [disabled]="page >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

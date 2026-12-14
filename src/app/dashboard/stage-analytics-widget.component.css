@@ -1,0 +1,417 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.overview-widget {
+  background: #fff;
+  border: 1px solid #e6eef8;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.03);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 320px;
+}
+
+.stage-analytics-widget {
+  min-height: 0;
+  gap: 12px;
+}
+
+.widget-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.widget-head h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.section-eyebrow {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b7888;
+}
+
+.widget-link {
+  color: #1d4fdc;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.stage-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.stage-toolbar>* {
+  flex-shrink: 0;
+}
+
+.stage-toolbar .jobid-group,
+.stage-toolbar .total-group,
+.stage-toolbar .pagesok-group {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.stage-toolbar .search-group {
+  flex: 1;
+  min-width: 180px;
+}
+
+.stage-toolbar .filter-group,
+.stage-toolbar .clear-group {
+  flex-shrink: 0;
+}
+
+.stage-toolbar select,
+.stage-toolbar input,
+.stage-toolbar button {
+  height: 40px !important;
+  box-sizing: border-box;
+}
+
+.stage-toolbar label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.stage-toolbar .top-filter,
+.stage-toolbar .filter-actions--top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stage-toolbar .filter-actions--top {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.stage-toolbar .stage-analytics-filter,
+.stage-toolbar .stage-analytics-filter--search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stage-toolbar .stage-analytics-filter span,
+.stage-toolbar .stage-analytics-page-size span,
+.stage-toolbar .table-field span {
+  color: #5b6b84;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stage-toolbar .filter-input {
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 14px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02);
+  font-size: 0.95rem;
+}
+
+.stage-toolbar .filter-input:focus {
+  outline: none;
+  border-color: rgba(29, 79, 220, 0.9);
+  box-shadow: 0 6px 18px rgba(29, 79, 220, 0.06);
+}
+
+.stage-toolbar .stage-analytics-filter-button,
+.stage-toolbar .filter-btn,
+.stage-toolbar .clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  height: 40px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stage-toolbar .stage-analytics-filter-button {
+  width: 44px;
+  border: 1px solid #d2dce8;
+  background: #ffffff;
+  color: #1d4fdc;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+}
+
+.stage-toolbar .filter-btn,
+.stage-toolbar .clear-btn {
+  min-width: 70px;
+}
+
+.stage-analytics-table-shell {
+  background: #ffffff;
+  border: 1px solid #e6eef8;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.stage-analytics-table-scroll {
+  overflow-x: auto;
+}
+
+.stage-analytics-table {
+  width: 100%;
+  min-width: 1600px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.stage-analytics-table--expanded {
+  min-width: 1600px;
+}
+
+.stage-analytics-table thead th {
+  padding: 12px 14px;
+  background: #f7f9fc;
+  color: #5b6b84;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  border-bottom: 1px solid #e6edf5;
+  white-space: nowrap;
+}
+
+.stage-analytics-table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #edf2f7;
+  color: #142033;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.stage-analytics-table tbody tr:nth-child(even) td {
+  background: #fbfdff;
+}
+
+.stage-analytics-table tbody tr:hover td {
+  background: #f4f8ff;
+}
+
+.stage-analytics-empty {
+  text-align: center;
+  color: #6b7888;
+  padding: 1.25rem 1rem;
+}
+
+.recent-jobs-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.recent-jobs-footer__summary {
+  color: #5f6f87;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.recent-jobs-footer__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.recent-jobs-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-jobs-page-size .filter-input {
+  width: 92px;
+  min-height: 38px;
+  border-radius: 12px;
+}
+
+.recent-jobs-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-jobs-pagination__btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+
+.recent-jobs-pagination__meta {
+  color: #5f6f87;
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-width: 116px;
+  text-align: center;
+}
+
+.recent-jobs-footer__link {
+  align-self: flex-start;
+  color: #1d4fdc;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.stage-analytics-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.stage-analytics-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 15, 28, 0.42);
+}
+
+.stage-analytics-modal__panel {
+  position: relative;
+  z-index: 1;
+  width: min(1440px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  margin: 12px auto;
+  overflow: auto;
+  background: #f7f9fc;
+  border: 1px solid rgba(14, 30, 45, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  padding: 16px;
+}
+
+.stage-analytics-modal__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.stage-analytics-modal__header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.25rem;
+}
+
+.stage-analytics-modal__actions,
+.stage-analytics-modal__toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-analytics-expanded__filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.table-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.action-btn.primary {
+  background: linear-gradient(180deg, #1d4fdc, #1644c1);
+  color: #ffffff;
+  border-color: rgba(29, 79, 220, 0.95);
+  box-shadow: 0 8px 20px rgba(29, 79, 220, 0.08);
+}
+
+.action-btn.secondary {
+  background: #ffffff;
+  color: #31435f;
+  border-color: #d2dce8;
+}
+
+@media (max-width: 1180px) {
+
+  .stage-analytics-filters,
+  .stage-analytics-expanded__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+
+  .stage-analytics-filters,
+  .stage-analytics-expanded__filters {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-analytics-footer__row,
+  .stage-analytics-modal__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stage-analytics-pagination {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Enforce recent-jobs footer exact sizing inside this component */
+.recent-jobs-footer .recent-jobs-page-size .filter-input {
+  padding: 0 14px;
+  min-height: 38px;
+  width: 92px;
+  border-radius: 12px;
+}
+
+.recent-jobs-footer .action-btn.secondary.recent-jobs-pagination__btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0.8px solid #D5DEEA;
+}
+
+.recent-jobs-footer .recent-jobs-pagination__meta {
+  min-width: 116px;
+}

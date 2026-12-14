@@ -1,0 +1,158 @@
+<section class="azure-cost-analytics">
+  <div class="section-heading">
+    <div>
+      <p class="section-eyebrow">Cost & Usage</p>
+      <h2 id="azure-cost-analytics-title">Azure Cost Analytics</h2>
+      <p class="azure-note">
+        Fixed Build Cost represents the expected baseline Azure build cost threshold. Costs above this value indicate higher-than-expected build expenses and should be monitored.
+      </p>
+      <p class="azure-note" style="margin-top: 8px;">
+        <strong>Fixed Build Cost Threshold: $0.73</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="azure-panel">
+    <!-- Filters Toolbar -->
+    <div class="azure-toolbar" [formGroup]="filterForm">
+      <label class="top-filter">
+        <span>Timeframe</span>
+        <select formControlName="timeframe" class="filter-input">
+          <option value="MonthToDate">MonthToDate</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </label>
+
+      <label class="top-filter" *ngIf="!isCustomTimeframe && !isCustomDailyTimeframe">
+        <span>Granularity</span>
+        <select formControlName="granularity" class="filter-input">
+          <option value="None">None</option>
+          <option value="Daily">Daily</option>
+        </select>
+      </label>
+
+      <label class="top-filter">
+        <span>Group By</span>
+        <select formControlName="groupBy" class="filter-input">
+          <option value="ServiceName" *ngIf="!isCustomTimeframe">Service Name</option>
+          <option value="ResourceType" *ngIf="isCustomTimeframe">Service Name + Resource Type</option>
+        </select>
+      </label>
+
+      <ng-container *ngIf="isCustomTimeframe || isCustomDailyTimeframe || isDailyGranularity">
+        <label class="top-filter">
+          <span>From</span>
+          <input type="date" formControlName="from" class="filter-input" />
+        </label>
+        <label class="top-filter">
+          <span>To</span>
+          <input type="date" formControlName="to" class="filter-input" />
+        </label>
+      </ng-container>
+    </div>
+
+    <!-- Status panel -->
+    <div *ngIf="isLoading" class="azure-status-panel">
+      <div class="spinner"></div>
+      <span>Loading cost data...</span>
+    </div>
+
+    <div *ngIf="hasError && !isLoading" class="azure-error-panel">
+      <div class="error-message">
+        {{ errorMessage || 'Unable to load Azure Cost Analytics data at this time. Please try again later.' }}
+      </div>
+      <button class="retry-btn" style="margin-top: 10px; padding: 6px 12px; cursor: pointer;" (click)="loadData()">Retry Request</button>
+    </div>
+
+    <div class="azure-content">
+      <!-- Summary Cards -->
+      <div class="azure-cards-row" *ngIf="showTotalCostCard">
+        <div class="azure-card total-cost-card">
+          <div class="azure-card-title">ACTUAL COST ({{ currency }})</div>
+          <div class="azure-card-value">${{ totalCost | number: "1.2-2" }}</div>
+        </div>
+      </div>
+
+      <!-- Service Cost Summary -->
+      <div class="service-cost-summary" *ngIf="serviceCostRows.length > 0 && showTotalCostCard && !isDailyMode">
+        <div class="service-cost-card" *ngFor="let row of serviceCostRows">
+          <div class="service-cost-name">
+            {{ row.ServiceName || "Unknown" }}
+          </div>
+          <div class="service-cost-value">
+            {{ row.Cost | currency: currency : "symbol" : "1.2-2" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Chart (Cost Trend) -->
+      <div class="daily-chart-toolbar" *ngIf="isDailyMode && showAreaChart">
+        <div class="selected-date-badge">{{ selectedDateBadge }}</div>
+        <button type="button" class="show-all-btn" (click)="showAllDates()" [disabled]="!selectedDateKey">
+          Show All Dates
+        </button>
+      </div>
+
+      <div class="azure-chart-container full-width-chart" [hidden]="!showAreaChart">
+        <div class="azure-card-header">Daily Cost Trend</div>
+        <canvas #areaChartCanvas></canvas>
+      </div>
+
+      <div class="daily-details-panel" *ngIf="isDailyMode && showAreaChart">
+        <div class="daily-details-title">
+          {{ selectedDateBadge }}
+        </div>
+        <div class="daily-empty-hint" *ngIf="!selectedDateKey">
+          Click a date point on the chart to view service-level breakdown.
+        </div>
+        <div class="daily-detail-row" *ngFor="let item of selectedDateBreakdown">
+          <span class="daily-detail-name">{{ item.service }}</span>
+          <span class="daily-detail-cost">{{
+            item.cost | currency: currency : "symbol" : "1.2-2"
+            }}</span>
+        </div>
+        <div class="daily-detail-row daily-total-row" *ngIf="selectedDateKey">
+          <span class="daily-detail-name">Daily Total</span>
+          <span class="daily-detail-cost">{{
+            selectedDateTotal | currency: currency : "symbol" : "1.2-2"
+            }}</span>
+        </div>
+      </div>
+
+      <!-- Donut Charts Row -->
+      <div class="azure-charts-row" *ngIf="showDonutChart">
+        <div class="azure-chart-card">
+          <div class="azure-card-header">Service name</div>
+          <div class="donut-container">
+            <canvas #donutChartCanvas id="serviceNameChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown Table -->
+      <div class="azure-table-container" *ngIf="showBreakdownTable">
+        <table class="azure-table">
+          <thead>
+            <tr>
+              <th>Service Name</th>
+              <th>Resource Type</th>
+              <th class="right-align">Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of breakdownRows">
+              <td>{{ row.ServiceName || "--" }}</td>
+              <td>{{ row.ResourceType || "--" }}</td>
+              <td class="right-align">${{ row.Cost | number: "1.2-2" }}</td>
+            </tr>
+            <tr *ngIf="breakdownRows.length === 0">
+              <td colspan="3" class="empty-table-msg">
+                No resource data available for the selected range.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

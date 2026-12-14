@@ -1,0 +1,141 @@
+<article class="overview-widget stage-timing-widget">
+  <div class="widget-head stage-timing-widget__head">
+    <div>
+      <p class="section-eyebrow">Stage Timing</p>
+      <div class="stage-timing-widget__title-row">
+        <h3>Stage Timing ({{ selectedPercentileLabel }})</h3>
+        <label class="stage-timing-widget__percentile-select">
+          <span class="sr-only">Percentile</span>
+          <select [(ngModel)]="selectedPercentile" (ngModelChange)="onPercentileChange()">
+            <option *ngFor="let opt of percentileOptions" [value]="opt.value">{{ opt.label }}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="stageNodes.length; else noStageData">
+    <div class="stage-flow" aria-label="Stage timing pipeline flow">
+      <div class="stage-flow__track">
+        <ng-container *ngIf="hasQueueWaitData">
+          <div class="stage-node" 
+               [style.borderColor]="selectedPercentile === 'average' ? '#edf3ff' : (selectedPercentile === 'p90' ? '#fff4e7' : '#f4efff')"
+               style="box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);">
+            <div class="stage-node__icon" 
+                 [style.background]="selectedPercentile === 'average' ? '#edf3ff' : (selectedPercentile === 'p90' ? '#fff4e7' : '#f4efff')"
+                 [style.color]="selectedPercentile === 'average' ? '#4c7df0' : (selectedPercentile === 'p90' ? '#f5a524' : '#7a49e0')">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2" />
+                <path d="M12 8v4l2.6 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="stage-node__body">
+              <h4 class="stage-node__title">
+                {{ selectedPercentile === 'average' ? 'Queue AVG' : (selectedPercentile === 'p90' ? 'Queue P90' : 'Queue P95') }}
+              </h4>
+              <strong class="stage-node__value">
+                {{ selectedPercentile === 'average' ? queueWaitAvg : (selectedPercentile === 'p90' ? queueWaitP90 : queueWaitP95) }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="stage-flow__connector" aria-hidden="true">
+            <span>→</span>
+          </div>
+        </ng-container>
+
+        <ng-container *ngFor="let stage of stageNodes; let last = last">
+          <div class="stage-node" [class.stage-node--bottleneck]="stage.isBottleneck" [style.borderColor]="
+              stage.isBottleneck ? '#ef9b9b' : stage.iconBackground
+            " [style.boxShadow]="
+              stage.isBottleneck
+                ? '0 0 0 4px rgba(220, 38, 38, 0.08), 0 14px 30px rgba(220, 38, 38, 0.14)'
+                : '0 10px 24px rgba(15, 23, 42, 0.04)'
+            ">
+            <div class="stage-node__icon" [style.background]="stage.iconBackground" [style.color]="stage.iconColor">
+              <ng-container [ngSwitch]="stage.key">
+                <svg *ngSwitchCase="'pngConv'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M7.5 9.5L12 5l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <svg *ngSwitchCase="'ocr'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2" />
+                  <path d="M12 8v4l2.6 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <svg *ngSwitchCase="'textPdf'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 4h7l4 4v12H7V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M10 9h4M10 12h4M10 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <svg *ngSwitchCase="'pdfMerge'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 11V6.5A1.5 1.5 0 0 1 6.5 5H11l8 8-5.5 5.5-8-8Z" stroke="currentColor" stroke-width="2"
+                    stroke-linejoin="round" />
+                  <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+                </svg>
+                <svg *ngSwitchCase="'total'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 4l7 3v5c0 4.2-2.9 7.6-7 8-4.1-.4-7-3.8-7-8V7l7-3Z" stroke="currentColor" stroke-width="2"
+                    stroke-linejoin="round" />
+                  <path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <svg *ngSwitchCase="'pagesOk'" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M8.5 11.5L12 15l3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M8.5 14.5l2 2 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </ng-container>
+            </div>
+
+            <div class="stage-node__body">
+              <h4 class="stage-node__title">{{ stage.label }}</h4>
+              <strong class="stage-node__value">{{ stage.valueLabel }}</strong>
+              <span *ngIf="stage.isBottleneck" class="stage-node__badge">
+                Bottleneck ({{ bottleneckShare | number: "1.1-1" }}%)
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="!last" class="stage-flow__connector" aria-hidden="true">
+            <span>→</span>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="stage-flow__footer">
+        <div class="stage-flow__bar" aria-hidden="true">
+          <span *ngFor="let stage of stageNodes" class="stage-flow__segment"
+            [class.stage-flow__segment--bottleneck]="stage.isBottleneck" [style.width.%]="stage.share"
+            [style.background]="stage.barColor" [attr.title]="stage.label + ': ' + stage.valueLabel"></span>
+        </div>
+
+        <div class="stage-flow__meta">
+          <p class="stage-flow__note">
+            Bottleneck is the slowest stage by
+            {{ selectedPercentileLabel }} contribution.
+          </p>
+
+          <div class="stage-flow__summary-metrics">
+            <div class="stage-flow__total">
+              <span>TURNAROUND {{ selectedPercentileLabel }} TIME</span>
+              <strong>{{ turnaroundTimeLabel }}</strong>
+            </div>
+            <div class="stage-flow__total">
+              <span>TOTAL {{ selectedPercentileLabel }} TIME</span>
+              <strong>{{ totalP95Label }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <ng-template #noStageData>
+    <div class="stage-flow__empty">No stage analytics data available.</div>
+  </ng-template>
+</article>

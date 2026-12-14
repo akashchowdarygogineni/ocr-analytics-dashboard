@@ -1,0 +1,332 @@
+.azure-cost-analytics {
+  margin-bottom: 2rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #323130;
+}
+
+.azure-note {
+  font-size: 13px;
+  color: #605e5c;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.azure-panel {
+  background-color: #faf9f8;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  padding: 16px;
+  box-shadow: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+}
+
+.azure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.top-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.top-filter span {
+  font-size: 0.78rem;
+  color: #5b6b84;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.filter-input {
+  height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #d2dce8;
+  border-radius: 10px;
+  font-size: 14px;
+  background-color: #ffffff;
+  color: #142033;
+  min-width: 140px;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.azure-cards-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.azure-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px;
+}
+
+.azure-card-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #605e5c;
+  letter-spacing: 0.5px;
+}
+
+.azure-card-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.placeholder-card .azure-card-value {
+  color: #a19f9d;
+}
+
+.service-cost-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.service-cost-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.service-cost-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.service-cost-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0078d4;
+  white-space: nowrap;
+}
+
+.azure-chart-container {
+  height: 400px;
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.azure-charts-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.azure-charts-row .azure-chart-card {
+  width: 100%;
+}
+
+.azure-chart-card {
+  flex: 1;
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.azure-card-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+  margin-bottom: 16px;
+}
+
+.daily-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.selected-date-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid #c7e6cf;
+  background-color: #f3fbf5;
+  color: #0f5f22;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.show-all-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #8a8886;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #323130;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.show-all-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.show-all-btn:not(:disabled):hover {
+  border-color: #2fa74e;
+  color: #0f5f22;
+}
+
+.daily-details-panel {
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.daily-details-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #323130;
+  margin-bottom: 12px;
+}
+
+.daily-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f2f1;
+}
+
+.daily-detail-row:last-child {
+  border-bottom: none;
+}
+
+.daily-detail-name {
+  font-size: 14px;
+  color: #323130;
+}
+
+.daily-detail-cost {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.daily-total-row {
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.daily-empty-hint {
+  font-size: 13px;
+  color: #605e5c;
+  padding: 6px 0 2px;
+}
+
+.donut-container {
+  position: relative;
+  height: 350px;
+  width: 100%;
+}
+
+.azure-table-container {
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.azure-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.azure-table th,
+.azure-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #edebe9;
+  font-size: 14px;
+}
+
+.azure-table th {
+  font-weight: 600;
+  color: #605e5c;
+  background-color: #faf9f8;
+}
+
+.azure-table .right-align {
+  text-align: right;
+}
+
+.azure-table .empty-table-msg {
+  text-align: center;
+  color: #605e5c;
+  padding: 24px;
+}
+
+.azure-status-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid #edebe9;
+  border-radius: 4px;
+  color: #0078d4;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.azure-error-panel {
+  padding: 16px;
+  background-color: #fde7e9;
+  color: #a80000;
+  border-left: 4px solid #a80000;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+/* Simple CSS spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0, 120, 212, 0.3);
+  border-radius: 50%;
+  border-top-color: #0078d4;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

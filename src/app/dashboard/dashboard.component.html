@@ -1,0 +1,262 @@
+<div class="dashboard-page">
+  <div class="status-panel" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading OCR dashboard...</p>
+  </div>
+
+  <div class="status-panel error-panel" *ngIf="errorMessage && !loading">
+    <h2>Failed to load dashboard</h2>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <div *ngIf="!loading && !errorMessage" class="dashboard-workspace">
+    <header class="monitoring-hero">
+      <div class="monitoring-hero__copy">
+        <div class="dashboard-html monitoring-hero__title" [innerHTML]="reportTitleHtml"></div>
+        <p class="monitoring-hero__subtitle">
+          {{ reportSubtitle }}
+        </p>
+      </div>
+    </header>
+
+    <section class="dashboard-section">
+      <div class="filter-panel filter-panel--sticky filter-panel--compact" aria-labelledby="dashboard-filters-title">
+        <div class="filter-panel__row">
+          <label class="top-filter top-filter--start-date">
+            <span>Start Date</span>
+            <input type="datetime-local" class="filter-input" [(ngModel)]="startDtValue" (change)="onFilterInteract('dates')" />
+          </label>
+
+          <label class="top-filter top-filter--end-date">
+            <span>End Date</span>
+            <input type="datetime-local" class="filter-input" [(ngModel)]="endDtValue" (change)="onFilterInteract('dates')" />
+          </label>
+
+          <label class="top-filter top-filter--hours">
+            <span>Hours</span>
+            <select class="filter-input" [(ngModel)]="hoursValue" (change)="onFilterInteract('hours')">
+              <option [ngValue]="null">All</option>
+              <option *ngFor="let value of hoursOptions" [ngValue]="value">
+                {{ value }}
+              </option>
+            </select>
+          </label>
+
+          <label class="top-filter top-filter--days">
+            <span>Days</span>
+            <select class="filter-input" [(ngModel)]="daysValue" (change)="onFilterInteract('days')">
+              <option [ngValue]="null">All</option>
+              <option *ngFor="let value of daysOptions" [ngValue]="value">
+                {{ value }}
+              </option>
+            </select>
+          </label>
+
+          <label class="top-filter top-filter--file-id">
+            <span>File ID</span>
+            <input type="text" class="filter-input" [(ngModel)]="fileId" placeholder="13827" (change)="onFilterInteract('other')" />
+          </label>
+
+          <label class="top-filter top-filter--jobs">
+            <span>Jobs</span>
+            <select class="filter-input" [(ngModel)]="jobsCount" (change)="onFilterInteract('other')">
+              <option [ngValue]="null">All</option>
+              <option *ngFor="let value of jobsOptions" [ngValue]="value">
+                {{ value }}
+              </option>
+            </select>
+          </label>
+
+          <label class="top-filter top-filter--instances">
+            <span>Instances</span>
+            <select class="filter-input" [(ngModel)]="instancesCount" (change)="onFilterInteract('other')">
+              <option [ngValue]="null">All</option>
+              <option *ngFor="let value of instancesOptions" [ngValue]="value">
+                {{ value }}
+              </option>
+            </select>
+          </label>
+
+          <div class="top-filter top-filter--organization">
+            <span>Organization</span>
+            <div class="org-multiselect" [class.org-multiselect--open]="orgDropdownOpen">
+              <button type="button" class="org-multiselect__trigger filter-input" (click)="toggleOrgDropdown($event)"
+                [attr.aria-expanded]="orgDropdownOpen" aria-haspopup="listbox">
+                <span class="org-multiselect__label"
+                  [class.org-multiselect__label--active]="selectedOrganizations.length > 0">
+                  {{ orgLabel }}
+                </span>
+                <svg class="org-multiselect__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                  <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div class="org-multiselect__dropdown" *ngIf="orgDropdownOpen" (click)="$event.stopPropagation()">
+                <div class="org-multiselect__search-wrap">
+                  <svg class="org-multiselect__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input class="org-multiselect__search" type="text" [(ngModel)]="orgSearch"
+                    placeholder="Search organizations..." (click)="$event.stopPropagation()" />
+                </div>
+
+                <div class="org-multiselect__divider"></div>
+
+                <ul class="org-multiselect__list" role="listbox" aria-multiselectable="true">
+                  <!-- Select All -->
+                  <li class="org-multiselect__item org-multiselect__item--select-all" role="option"
+                    [attr.aria-selected]="orgSelectAllState" (click)="toggleOrgSelectAll()" tabindex="0"
+                    (keydown.enter)="toggleOrgSelectAll(); $event.preventDefault()"
+                    (keydown.space)="toggleOrgSelectAll(); $event.preventDefault()">
+                    <span class="org-checkbox" [class.org-checkbox--checked]="orgSelectAllState">
+                      <svg *ngIf="orgSelectAllState" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+                        <path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"
+                          stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span class="org-multiselect__item-text">Select All</span>
+                  </li>
+
+                  <li class="org-multiselect__separator" role="separator" aria-hidden="true"></li>
+
+                  <ng-container *ngIf="filteredOrgOptions.length > 0; else noOrgs">
+                    <li *ngFor="let org of filteredOrgOptions" class="org-multiselect__item" role="option"
+                      [attr.aria-selected]="isOrgSelected(org)" (click)="toggleOrgOption(org)" tabindex="0"
+                      (keydown.enter)="toggleOrgOption(org); $event.preventDefault()"
+                      (keydown.space)="toggleOrgOption(org); $event.preventDefault()">
+                      <span class="org-checkbox" [class.org-checkbox--checked]="isOrgSelected(org)">
+                        <svg *ngIf="isOrgSelected(org)" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+                          <path d="M1 4l3 3 5-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                      <span class="org-multiselect__item-text" [title]="org">{{ org }}</span>
+                    </li>
+                  </ng-container>
+                  <ng-template #noOrgs>
+                    <li class="org-multiselect__empty">No organizations found</li>
+                  </ng-template>
+                </ul>
+
+                <div class="org-multiselect__divider"></div>
+
+                <div class="org-multiselect__footer">
+                  {{ selectedOrganizations.length }} of {{ allOrganizations.length }} selected
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-actions filter-actions--top">
+            <button type="button" class="action-btn primary filter-actions__filter-btn" (click)="applyFilters()" [disabled]="loading">
+              Filter
+            </button>
+            <button type="button" class="action-btn secondary" (click)="clearFilters()">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Health banner (new) -->
+    <section *ngIf="activeSection === 'overview'" class="dashboard-section system-health">
+      <div class="system-health__inner dashboard-story-card">
+        <div class="health-pill health-pill--ok" role="status" aria-live="polite">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#e7f8ee"></circle>
+            <path d="M7.5 12.5l2.5 2.5L16.5 9" stroke="#11683a" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+          <div>
+            <strong>System Healthy</strong>
+            <div class="health-sub">
+              All services are running normally. No SLA breaches detected.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <a class="view-alerts" href="#" role="link">View Alerts (0) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeSection === 'overview'" class="dashboard-section dashboard-summary-section"
+      aria-labelledby="dashboard-summary-title">
+      <div class="dashboard-summary-card">
+        <div class="dashboard-summary-info">
+          {{ dashboardSummaryInfo }}
+        </div>
+
+        <div class="dashboard-summary-grid">
+          <div class="dashboard-summary-metric" *ngFor="let card of dashboardSummaryCards">
+            <div class="dashboard-summary-metric__value">{{ card.value }}</div>
+            <div class="dashboard-summary-metric__label">{{ card.label }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION: Azure Cost Analytics -->
+    <section *ngIf="activeSection === 'overview'" class="dashboard-section">
+      <app-azure-cost-analytics [recentJobsData]="recentJobsData" [ocrHtmlResponse]="htmlData"></app-azure-cost-analytics>
+    </section>
+
+    <section *ngIf="activeSection === 'overview'" class="dashboard-section dashboard-section--widgets"
+      aria-labelledby="dashboard-widgets-title">
+      <app-waiting-time-trend [data]="recentJobsData"></app-waiting-time-trend>
+
+      <div class="overview-stage-timing-row">
+        <app-stage-timing-flow [data]="stageData" [recentJobsData]="recentJobsData"></app-stage-timing-flow>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <p class="section-eyebrow">Operational widgets</p>
+          <h2 id="dashboard-widgets-title">
+            RECENT JOBS, INSTANCES, STAGE ANALYTICS, AND QUEUE HEALTH
+          </h2>
+        </div>
+      </div>
+
+      <div class="overview-widget-grid">
+        <app-recent-jobs-widget [data]="recentJobsData"></app-recent-jobs-widget>
+
+        <app-instances-widget [data]="instancesData"></app-instances-widget>
+
+        <app-stage-analytics-card [data]="stageData"></app-stage-analytics-card>
+
+        <app-queue-health-widget [data]="queueData" [chartData]="queueChartData"
+          [showEmptyState]="showQueueEmptyState"></app-queue-health-widget>
+      </div>
+    </section>
+
+    <!-- Full page: Instances -->
+    <section *ngIf="activeSection === 'instances'" class="dashboard-section dashboard-section--full-table">
+      <app-instances-widget [data]="instancesData"></app-instances-widget>
+    </section>
+
+    <!-- Full page: Recent Jobs -->
+    <section *ngIf="activeSection === 'recent'" class="dashboard-section dashboard-section--full-table">
+      <app-recent-jobs-widget [data]="recentJobsData"></app-recent-jobs-widget>
+    </section>
+
+    <!-- Full page: Queue Health -->
+    <section *ngIf="activeSection === 'queue'" class="dashboard-section">
+      <app-queue-health-widget [data]="queueData" [chartData]="queueChartData"
+        [showEmptyState]="showQueueEmptyState"></app-queue-health-widget>
+    </section>
+
+    <!-- Full page: Stage Analytics -->
+    <section *ngIf="activeSection === 'stage'" class="dashboard-section dashboard-section--full-table">
+      <app-stage-analytics-card [data]="stageData"></app-stage-analytics-card>
+    </section>
+    <!-- Alerts, Reports, and Settings sections removed per request -->
+  </div>
+  <!-- dashboard-workspace -->
+</div>
+<!-- dashboard-page -->
