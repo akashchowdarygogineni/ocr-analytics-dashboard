@@ -2,6 +2,9 @@
 
 An Angular single-page application for reviewing OCR job activity, processing-stage timing, queue metrics, and Azure cost data. It combines an OCR reporting feed with Azure cost analytics and provides interactive filters, charts, and browser-based exports.
 
+Live Application
+https://analytics-dashboard-v1.netlify.app/dashboard
+
 > **Security notice:** `src/app/services/api.service.ts`, `src/app/services/azure-cost.service.ts`, and `src/app/reports/reports.service.ts` contain credential-like query values and fixed backend URLs; `proxy.conf.json` also has a fixed backend target. Their values are intentionally not reproduced here. Frontend credentials are visible to users and must not be treated as secrets. Do not publish or deploy this code for shared use until credentials have been rotated if necessary and API access is provided through an appropriately secured backend. Putting a value in `environment.ts` does not make it secret.
 
 ## Overview
@@ -225,9 +228,6 @@ npm run watch
 
 The production Angular build was verified during the source audit. No application test script or `*.spec.ts` suite was found; therefore, no test result is claimed. `@types/jasmine` being installed does not by itself establish a configured test runner.
 
-## Live Application
-
-https://analytics-dashboard-v1.netlify.app/dashboard
 
 ## Technical Contributions Represented in the Code
 
